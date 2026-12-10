@@ -51,7 +51,6 @@ Red indicates uplift, blue indicates subsidence, and light grey represents value
 │   ├── dem/
 │   └── imagery/
 ├── output/
-├── logs/
 ├── tests/
 ├── environment.yml
 ├── pyproject.toml
@@ -71,7 +70,6 @@ Red indicates uplift, blue indicates subsidence, and light grey represents value
     │   └── logging_setup.py
     └── visualization/
         ├── terrain.py
-        ├── points.py
         ├── frames.py
         └── figure_builder.py
 ```
@@ -85,21 +83,8 @@ Python >= 3.10 is required. The recommended environment uses Conda.
 ```bash
 conda env create -f environment.yml
 conda activate egms4d
-pip install -e . --no-deps
 ```
 
-Alternatively, create the environment manually:
-
-```bash
-conda create -n egms4d python=3.11 -c conda-forge -y
-conda activate egms4d
-
-conda install -c conda-forge \
-  numpy pandas scipy pyproj rasterio affine \
-  plotly pyyaml pillow pytest -y
-
-pip install -e . --no-deps
-```
 
 ## Data
 
@@ -158,22 +143,20 @@ python -m src.egms_viz.main --config config/config.yml
 Override the vertical exaggeration:
 
 ```bash
-python -m src.egms_vit.main --exaggeration 500
+python -m src.egms_viz.main --exaggeration 500
 ```
 
 Other available commands:
 
 ```bash
-python -m src.egms_vit.main --exaggeration 50 --no-suffix
-
-python -m src.egms_vit.main \
+python -m src.egms_viz.main \
   --log-level DEBUG \
   --log-file logs/run.log
 
 pytest -v
 ```
 
-The generated HTML file is saved in `output/` and can be opened directly in a web browser.
+The generated HTML file is saved in `output/` and can be opened directly in a web browser. It is tested with Firefox on Windows and Brave on Mac.
 
 ### Command-line Arguments
 
