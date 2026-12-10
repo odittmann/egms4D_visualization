@@ -1,0 +1,88 @@
+# =============================================================================
+# EGMS 4D visualisation - central configuration
+# Relative paths are resolved against the project root (parent of /config).
+# =============================================================================
+
+paths:
+  egms_dir: data/egms                # Folder with EGMS Explorer CSV files (*.csv)
+  dem_path: data/dem/dem.tif         # DEM raster (any CRS, reprojected on read)
+  output_html: output/egms_4d.html   # Standalone HTML result
+
+crs:
+  egms: 3035                         # CRS of the EGMS coordinates (ETRS89-LAEA)
+  target: auto                       # "auto" = UTM zone at point centroid, or EPSG code (e.g. 32632)
+
+# Area of interest. Set to null to disable.
+aoi:
+  crs: 4326
+  bbox: [-22.74, 63.80, -22.39, 63.88]
+
+
+# -----------------------------------------------------------------------------
+# EGMS input (io/egms_loader.py)
+# -----------------------------------------------------------------------------
+egms:
+  height_column: height_ortho        # EGMS ortho height column
+  id_column: pid                     # Unique point ID (duplicates are removed)
+
+# -----------------------------------------------------------------------------
+# DEM input (io/dem_loader.py)
+# -----------------------------------------------------------------------------
+dem:
+  buffer_m: 200.0                    # Margin around the points when cropping the DEM [m]
+  resampling: bilinear               # nearest | bilinear | cubic
+
+# -----------------------------------------------------------------------------
+# Point filtering and subsampling (processing/quality.py)
+# -----------------------------------------------------------------------------
+quality:
+  velocity_outlier_method: mad       # mad | percentile | none
+  velocity_z_max: 5.0                # 'mad': max robust z-score |v - median| / (1.4826 * MAD)
+  velocity_percentiles: [1, 99]      # 'percentile': keep values between these percentiles
+  max_points: 20000                  # Upper limit of plotted points; null = no limit
+  sampling: stratified               # random | stratified (one point per grid cell first)
+  cell_size_m: 100.0                 # Grid cell size [m] for stratified sampling
+  seed: 42                           # Random seed (reproducible subsample)
+  columns:                           # Column names in the EGMS CSV files
+    velocity: mean_velocity
+    easting: easting
+    northing: northing
+
+# -----------------------------------------------------------------------------
+# Time series preparation (processing/timeseries.py)
+# -----------------------------------------------------------------------------
+timeseries:
+  regular_grid_freq: null            # Pandas frequency (e.g. "12D", "MS"); null = keep original epochs
+  fill_gaps: true                    # Interpolate NaN gaps in time (inside the series only)
+  max_gap_epochs: 3                  # Max. consecutive NaN epochs to fill; null = unlimited
+  smooth_window: null                # Moving-average window in epochs (odd recommended); null = off
+  normalize: true                    # Subtract first valid epoch (zero reference)
+
+
+# -----------------------------------------------------------------------------
+# Plot options (visualization/*)
+# -----------------------------------------------------------------------------
+plot:
+  exaggeration: 200.0                # Vertical exaggeration of displacement only (not terrain)
+  frame_duration_ms: 200             # Duration per frame during playback [ms]
+  marker_size: 3.0                   # PSI marker size [px]
+  colorscale: grey_diverging         # Diverging Plotly colour scale for displacement
+  symmetric_range_mm: null           # Colour range +/- [mm]; null = percentile of |d| (see below)
+  range_percentile: 98               # Percentile of |d| used if symmetric_range_mm is null
+  terrain_step: 2                    # DEM decimation (2 = every 2nd cell) for performance
+  terrain_colorscale: Earth          # Plotly colour scale of the terrain
+  use_hillshade: true                # true = grey hillshade texture, false = elevation colours
+  sun_azimuth: 315                   # Hillshade sun azimuth [deg, clockwise from north]
+  sun_altitude: 45                   # Hillshade sun altitude [deg above horizon]
+  z_aspect: 0.1                      # Scene z-axis aspect ratio (relative to x); 0.15 works well
+  camera_eye: [-0.3, -0.6, 0.3]      # Initial camera position [x, y, z]
+  imagery_path: "data/imagery/sentinel_ii_image.tiff"               # RGB GeoTIFF (e.g. Sentinel-2 true colour); null = no imagery
+  imagery_shade_strength: 0.5        # Hillshade blended into imagery [0 = none, 1 = full]
+
+# -----------------------------------------------------------------------------
+# Logging (utils/logging_setup.py); CLI arguments override these values
+# -----------------------------------------------------------------------------
+logging:
+  level: INFO                        # DEBUG | INFO | WARNING | ERROR (console)
+  file: null                         # Optional log file, e.g. logs/run.log
+  file_level: DEBUG                  # Level for the log file
