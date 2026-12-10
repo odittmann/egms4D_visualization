@@ -266,4 +266,4 @@ The current tests cover the EGMS loader, DEM sampling and time series processing
 
 - EGMS: Copernicus Land Monitoring Service, European Environment Agency (EEA).
 - DEM: Copernicus DEM GLO-30 / selected alternative DEM provider.
-- Satellite imagery: Contains modified Copernicus Sentinel data 2026, where applicable.
+- Satellite imagery: Contains modified Copernicus Sentinel data 2026.
